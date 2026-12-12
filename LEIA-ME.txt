@@ -1,0 +1,36 @@
+ProDj: versão instalável
+
+O que é
+Esta pasta é o ProDj como app de verdade: abre em tela cheia, tem ícone na tela inicial e funciona sem internet depois da primeira visita. Os dados de cada pessoa ficam salvos no aparelho dela.
+
+Passo 1: colocar a pasta na internet (uma vez só)
+O app só pode ser instalado a partir de um endereço seguro (https). Escolha uma opção:
+
+Opção A: Netlify Drop (mais rápida)
+1. Abra app.netlify.com/drop no navegador.
+2. Arraste a pasta inteira (com index.html, sw.js, manifest.webmanifest e os dois ícones).
+3. Copie o endereço que aparecer.
+
+Opção B: GitHub Pages
+1. Crie um repositório público no GitHub e envie todos os arquivos desta pasta para ele.
+2. Em Settings > Pages, escolha "Deploy from a branch", branch main, pasta /root.
+3. Depois de alguns minutos, o endereço fica disponível na mesma tela.
+
+As duas têm plano gratuito. Confira as condições atuais de cada uma.
+
+Passo 2: instalar
+Abra o endereço no aparelho. Os nomes dos menus podem variar um pouco.
+- Android (Chrome): menu de três pontos, depois "Instalar app" ou "Adicionar à tela inicial".
+- iPhone (Safari): botão Compartilhar, depois "Adicionar à Tela de Início".
+- Computador (Chrome ou Edge): ícone de instalar na barra de endereço.
+
+Passo 3: compartilhar
+Cole o endereço no WhatsApp. Quem abrir pode instalar do mesmo jeito.
+
+Para atualizar o app depois
+Troque os arquivos na hospedagem. Se mudar o sw.js ou os ícones, altere o número em "prodj-v1" no topo do sw.js para forçar a atualização.
+
+Limites
+- Os dados ficam só no aparelho. Limpar os dados do navegador ou desinstalar o app apaga tudo.
+- Não há sincronização entre aparelhos.
+- Não grava áudio dentro do app. O botão "Gravar take" abre o gravador do celular.
