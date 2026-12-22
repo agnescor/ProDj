@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ProDj</title>
-<meta name="description" content="Kit de ferramentas para músicos independentes: criador de batidas, metrônomo, kit de imprensa, shows, lançamentos, caixa e checklist de distribuição.">
+<meta name="description" content="Kit de ferramentas para músicos independentes: criador de batidas, biblioteca de sons, metrônomo, kit de imprensa, shows, lançamentos, caixa e checklist de distribuição.">
 <meta name="theme-color" content="#2a3bf0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -145,6 +145,16 @@ details[open] summary::after{content:"−"}
 .ev.sel{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
 .ph{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--warn);z-index:3;pointer-events:none}
 .btn:disabled{opacity:.45;cursor:default}
+.trh .lbtn{font:700 11px var(--mono);text-transform:uppercase;background:none;border:0;color:var(--ink);padding:2px 0;cursor:pointer;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.trh .lbtn.cur{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.row input[type=range]{padding:0;height:34px}
+.row label b{color:var(--ink);font-weight:700;margin-left:4px}
+.list li.libitem{display:block}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end;margin-bottom:8px}
+.libgrid label{margin:0}
+.libacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.libacts .s{flex:1 1 160px}
+.libacts select{width:auto;min-width:120px;padding:5px 8px;font-size:13px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <style>
@@ -184,6 +194,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
           <input id="takefile" class="vh" type="file" accept="audio/*" multiple><label class="filebtn alt" for="takefile">Importar áudio</label>
         </div>
         <ul class="list" id="takes"></ul>
+        <span class="tag" id="takemsg"></span>
         <p class="note">Os takes ficam só neste aparelho e somem quando a página fecha. O áudio não é sincronizado, apenas os seus dados. Guarde os arquivos originais.</p>
       </div>
 
@@ -202,7 +213,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
     <div class="grid">
       <div class="panel wide">
         <h2>Criador de batidas</h2>
-        <p class="hint">Cada instrumento tem a sua linha do tempo. Coloque os sons onde quiser e arraste para mover. Baixo e Melodia usam as notas da escala escolhida, então qualquer combinação soa afinada. Os sons são gerados pelo app, sem samples de terceiros.</p>
+        <p class="hint">Cada instrumento tem a sua linha do tempo. Coloque os sons onde quiser e arraste para mover. Baixo e Melodia usam as notas da escala escolhida, então qualquer combinação soa afinada. Os sons padrão são gerados pelo app, e você pode usar os seus próprios na aba Sons.</p>
         <div class="transport">
           <button class="btn" id="play">▶ Tocar</button>
           <div class="f"><label for="bpm">BPM</label><input id="bpm" type="number" min="40" max="240" value="92"></div>
@@ -212,6 +223,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
           <div class="f"><label for="zoom">Zoom</label><input id="zoom" type="range" min="14" max="48" value="26"></div>
           <div class="f w"><label for="key">Nota raiz</label><select id="key"></select></div>
           <div class="f w"><label for="scale">Escala</label><select id="scale"></select></div>
+          <div class="f w"><label for="drumkit">Kit de bateria</label><select id="drumkit"><option value="cl">Clássico</option><option value="tr">808</option><option value="lf">Lo-fi</option></select></div>
           <label style="display:flex;gap:8px;align-items:center;margin:0 0 10px"><input type="checkbox" id="metro" style="width:auto"> Clique junto</label>
         </div>
         <div class="seq" id="seq"></div>
@@ -226,6 +238,23 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
           <button class="btn ghost" id="quant">Alinhar à grade</button>
           <button class="btn ghost" id="repeat">Repetir 1º compasso</button>
         </div>
+      </div>
+
+      <div class="panel wide" id="sndpanel">
+        <h2 id="sndtitle">Som da linha</h2>
+        <p class="hint">Escolha o som de cada linha, o volume e os efeitos. Para editar outra linha, toque no nome dela na linha do tempo. Sons guardados na aba Sons aparecem na lista de fontes.</p>
+        <div class="row">
+          <div><label for="snd_src">Fonte do som</label><select id="snd_src"></select></div>
+          <div id="snd_prew"><label for="snd_pre">Timbre</label><select id="snd_pre"></select></div>
+        </div>
+        <div class="row">
+          <div><label for="snd_vol">Volume <b id="snd_volv"></b></label><input id="snd_vol" type="range" min="0" max="100"></div>
+          <div><label for="snd_tune">Afinação <b id="snd_tunev"></b></label><input id="snd_tune" type="range" min="-12" max="12"></div>
+          <div><label for="snd_lp">Filtro de agudos <b id="snd_lpv"></b></label><input id="snd_lp" type="range" min="0" max="100"></div>
+          <div><label for="snd_rev">Reverb <b id="snd_revv"></b></label><input id="snd_rev" type="range" min="0" max="100"></div>
+        </div>
+        <button class="btn ghost" id="snd_try">▶ Ouvir este som</button>
+        <span class="tag" id="sndmiss" style="margin-left:8px"></span>
       </div>
 
       <div class="panel">
@@ -245,6 +274,39 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
           <span class="tag" id="wavmsg" style="margin-left:8px"></span>
           <p class="note">O arquivo WAV vai para a pasta de downloads do seu aparelho. Leve-o para o seu programa de gravação.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SONS -->
+  <section class="tab" id="sons" hidden>
+    <div class="grid">
+      <div class="panel wide">
+        <h2>Biblioteca de sons</h2>
+        <p class="hint">Guarde aqui os sons que você baixou ou gravou (bumbos, caixas, baixos, vozes, efeitos) e use em qualquer batida. Aceita arquivos WAV, MP3, M4A e OGG, de até 20 MB cada.</p>
+        <div class="btns">
+          <input id="libfile" class="vh" type="file" accept="audio/*" multiple><label class="filebtn" for="libfile">+ Adicionar sons</label>
+          <div class="f w" style="min-width:170px"><label for="libcat" style="position:absolute;left:-9999px">Filtrar por categoria</label><select id="libcat"><option value="">Todas as categorias</option></select></div>
+        </div>
+        <span class="tag" id="libmsg"></span>
+        <ul class="list" id="liblist"></ul>
+        <p class="note" id="libnote"></p>
+      </div>
+      <div class="panel" id="libbackup" hidden>
+        <h2>Cópia de segurança</h2>
+        <p class="hint">Baixe todos os seus sons de uma vez. Para recuperar, descompacte o ZIP e adicione os arquivos de novo.</p>
+        <button class="btn ghost" id="libzipbtn">Baixar todos os sons (ZIP)</button>
+      </div>
+      <div class="panel">
+        <h2>Plugins e sons baixados</h2>
+        <p class="hint">Plugins de computador (VST, AU) são programas e não rodam dentro de uma página da web. Os sons que vêm nos pacotes deles, porém, são arquivos de áudio, e esses você pode guardar aqui.</p>
+        <ol class="man" style="margin:0;padding-left:20px">
+          <li>Baixe o pacote de sons e descompacte no aparelho.</li>
+          <li>Toque em Adicionar sons e escolha os arquivos.</li>
+          <li>Confira a categoria de cada som e, para baixo e melodia, a nota original.</li>
+          <li>Em Usar em, escolha a linha da batida. Pronto: o som também fica disponível em Beats, no Som da linha.</li>
+        </ol>
+        <p class="note">Respeite a licença dos sons que você baixar. Cada pacote diz o que pode e o que não pode fazer com ele.</p>
       </div>
     </div>
   </section>
@@ -397,8 +459,23 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
           <h3>Pads</h3>
           <p>Toque nos pads para ouvir cada som ao vivo antes de colocá-lo na linha.</p>
           <h3>Salvar e baixar</h3>
-          <p>Dê um nome e toque em <b>Salvar batida atual</b>. Em <b>Abrir</b>, a batida volta para o editor e substitui a atual, então salve antes de trocar. Escolha quantas repetições do loop quer e toque em <b>Baixar áudio</b>. O WAV vai para a pasta de downloads.</p>
-          <p>Os sons são sintetizados pelo app. Para timbres reais, leve o WAV para o seu programa de gravação e grave por cima.</p>
+          <p>Dê um nome e toque em <b>Salvar batida atual</b>. Em <b>Abrir</b>, a batida volta para o editor e substitui a atual, então salve antes de trocar. Escolha quantas repetições do loop quer e toque em <b>Baixar áudio</b>. O WAV vai para a pasta de downloads do seu aparelho.</p>
+          <p>Os sons padrão são sintetizados pelo app. Para timbres reais, adicione seus próprios sons na aba Sons ou leve o WAV para o seu programa de gravação e grave por cima.</p>
+        </div></details>
+
+        <details><summary>Sons: biblioteca e som de cada linha</summary><div class="man">
+          <h3>Biblioteca</h3>
+          <p>Na aba <b>Sons</b> ficam guardados os sons que você baixou ou gravou. Toque em <b>Adicionar sons</b> e escolha arquivos WAV, MP3, M4A ou OGG de até 20 MB. O app tenta adivinhar a categoria pelo nome do arquivo (kick, snare, hat…), e você pode corrigir. Dê um nome, ouça com <b>Ouvir</b> e apague com <b>Remover</b> (toque duas vezes).</p>
+          <p>Para sons de <b>Baixo</b> e <b>Melodia</b>, informe a <b>nota original</b> e a oitava em que o som foi gravado. É a partir dela que o app calcula as outras notas.</p>
+          <h3>Usar um som</h3>
+          <p>Em <b>Usar em…</b>, escolha a linha da batida. Ou, em Beats, toque no nome de uma linha na linha do tempo e escolha a <b>Fonte do som</b> no painel <b>Som da linha</b>. Sons de bateria tocam inteiros a cada vez, e sons de baixo e melodia mudam de nota e duram o tamanho do bloco.</p>
+          <h3>Som da linha</h3>
+          <p><b>Volume</b> ajusta o nível da linha. <b>Afinação</b> sobe ou desce em semitons. <b>Filtro de agudos</b> abafa o som quando você baixa o controle. <b>Reverb</b> dá a sensação de sala. Para os sons sintetizados de baixo e melodia, o <b>Timbre</b> troca o tipo de som.</p>
+          <h3>Kit de bateria</h3>
+          <p>Na linha de controles do Beats, o <b>Kit de bateria</b> muda o jeito dos sons sintetizados: Clássico, 808 (grave longo) e Lo-fi (som abafado).</p>
+          <h3>Onde ficam os sons</h3>
+          <p>A biblioteca fica só neste aparelho. Se você abrir uma batida salva em outro aparelho que não tem o som, a linha toca o som sintetizado no lugar. Guarde os arquivos originais, ou use a cópia de segurança em ZIP quando ela aparecer.</p>
+          <p>Em Estúdio, o botão <b>Guardar</b> em um take manda a gravação para a biblioteca.</p>
         </div></details>
 
         <details><summary>Divulgação: perfil, kit, shows e posts</summary><div class="man">
@@ -419,8 +496,8 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
         </div></details>
 
         <details><summary>Onde ficam os seus dados</summary><div class="man">
-          <p>Perfil, shows, lançamentos, caixa, checklist, caderno e batidas ficam salvos neste aparelho, dentro do app. Nada é enviado para a nuvem, e ninguém mais vê os seus dados.</p>
-          <p>Limpar os dados do navegador ou desinstalar o app apaga tudo. Para guardar uma batida fora do app, use <b>Baixar áudio</b>. Os dados não passam de um aparelho para outro.</p>
+          <p>Perfil, shows, lançamentos, caixa, checklist, caderno, batidas e a biblioteca de sons ficam salvos neste aparelho, dentro do app. Nada é enviado para a nuvem, e ninguém mais vê os seus dados.</p>
+          <p>Limpar os dados do navegador ou desinstalar o app apaga tudo. Para guardar fora do app, use <b>Baixar áudio</b> nas batidas e <b>Baixar todos os sons</b> na aba Sons. Os dados não passam de um aparelho para outro.</p>
         </div></details>
 
         <details><summary>Problemas comuns</summary><div class="man">
@@ -435,8 +512,8 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
         <details><summary>O que o app ainda não faz</summary><div class="man">
           <ul>
             <li>Gravar dentro da própria página. Isso exigiria um app instalado no celular.</li>
-            <li>Publicar músicas nas plataformas. Isso é feito pela distribuidora que você escolher.</li>
             <li>Sincronizar os dados entre aparelhos.</li>
+            <li>Publicar músicas nas plataformas. Isso é feito pela distribuidora que você escolher.</li>
           </ul>
         </div></details>
       </div>
@@ -517,6 +594,11 @@ function normBeat(b){
     });
     b.mute[id]=!!b.mute[id];
   });
+  if(!{cl:1,tr:1,lf:1}[b.kit])b.kit='cl';
+  if(!b.snd||typeof b.snd!=='object')b.snd={};
+  function cl(v,lo,hi,d){v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):d}
+  IDS.forEach(function(id){var o=b.snd[id]&&typeof b.snd[id]==='object'?b.snd[id]:{};
+    b.snd[id]={src:(typeof o.src==='string'&&o.src.length>0&&o.src.length<=40)?o.src:'syn',pre:typeof o.pre==='string'?o.pre.slice(0,12):'',vol:cl(o.vol,0,100,80),tune:cl(o.tune,-12,12,0),lp:cl(o.lp,0,100,100),rev:cl(o.rev,0,100,0)}});
   b.key=((Math.floor(+b.key)||0)%12+12)%12;
   if(!{pm:1,mn:1,ma:1,bl:1}[b.scale])b.scale='pm';
   return b;
@@ -572,7 +654,7 @@ function renderAll(){
   setVal('bpm',S.bpm);var m=document.getElementById('metro');if(m)m.checked=!!S.metro;
   setVal('pad',S.pad||'');
   ['nome','cidade','genero','ref','bio','link','contato'].forEach(function(k){setVal('p_'+k,S.profile[k]||'')});
-  drawSeq();drawBeats();fillBeatCtl();drawShows();drawRels();drawMoney();drawChecks();kit();posts();padCount();
+  drawSeq();drawBeats();fillBeatCtl();drawSnd();drawShows();drawRels();drawMoney();drawChecks();kit();posts();padCount();
 }
 function onRemote(snap){
   clearTimeout(loadTimer);
@@ -618,7 +700,7 @@ function fdate(d){if(!d)return 'sem data';var p=d.split('-');return p[2]+'/'+p[1
 function nid(a){return a.reduce(function(m,x){return Math.max(m,x.id)},0)+1}
 
 /* ---------- abas ---------- */
-var TABS=[['estudio','Estúdio'],['beats','Beats'],['divulgacao','Divulgação'],['carreira','Carreira'],['distribuicao','Distribuição'],['manual','Manual'],['feedback','Feedback']];
+var TABS=[['estudio','Estúdio'],['beats','Beats'],['sons','Sons'],['divulgacao','Divulgação'],['carreira','Carreira'],['distribuicao','Distribuição'],['manual','Manual'],['feedback','Feedback']];
 var nav=$('tabs');
 TABS.forEach(function(t){
   nav.appendChild(h('button',{role:'tab','data-t':t[0],text:t[1],onclick:function(){location.hash=t[0]}}));
@@ -647,26 +729,95 @@ function tone(c,d,t,freq,dur,type,vol,cut){var o=c.createOscillator(),f=c.create
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(f);f.connect(g);g.connect(d);o.start(t);o.stop(t+dur+.02)}
 function sweep(c,d,t,f0,f1,fall,dur,vol){var o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+fall);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(d);o.start(t);o.stop(t+dur+.02)}
+function bell(c,d,t,f,dur){
+  var car=c.createOscillator(),mod=c.createOscillator(),mg=c.createGain(),g=c.createGain();
+  car.frequency.value=f;mod.frequency.value=f*3.5;mg.gain.setValueAtTime(f*1.6,t);mg.gain.exponentialRampToValueAtTime(1,t+dur);
+  mod.connect(mg);mg.connect(car.frequency);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.3,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  car.connect(g);g.connect(d);car.start(t);mod.start(t);car.stop(t+dur+.02);mod.stop(t+dur+.02);
+}
 function click(c,d,t,acc){tone(c,d,t,acc?1600:1000,.05,'sine',.35,8000)}
+function getRev(c,d){
+  if(d.__rev)return d.__rev;
+  var sr=c.sampleRate,len=Math.floor(sr*1.6),ir=c.createBuffer(2,len,sr);
+  for(var ch=0;ch<2;ch++){var a=ir.getChannelData(ch);for(var i=0;i<len;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5)}
+  var cv=c.createConvolver();cv.buffer=ir;var g=c.createGain();g.gain.value=.9;cv.connect(g);g.connect(d);d.__rev=cv;return cv;
+}
 
 var TR=[['kick','Bumbo'],['snare','Caixa'],['clap','Palma'],['hat','Chimbal'],['ohat','Chimbal aberto'],['tom','Tom'],['bass','Baixo'],['lead','Melodia']];
 var SCALES={pm:['Pentatônica menor',[0,3,5,7,10]],mn:['Menor natural',[0,2,3,5,7,8,10]],ma:['Maior',[0,2,4,5,7,9,11]],bl:['Blues',[0,3,5,6,7,10]]};
 var KEYS=['Dó','Dó#','Ré','Ré#','Mi','Fá','Fá#','Sol','Sol#','Lá','Lá#','Si'];
+var KITS={
+  cl:{kf0:150,kf1:42,kfall:.12,kdur:.35,kvol:1,sf:1800,sdur:.18,stone:190,svol:.8,cf:1200,hf:7000,hdur:.05,ohdur:.28,tf0:180,tf1:90,lp:20000},
+  tr:{kf0:120,kf1:36,kfall:.2,kdur:.9,kvol:1,sf:2200,sdur:.14,stone:220,svol:.7,cf:1500,hf:9000,hdur:.035,ohdur:.2,tf0:140,tf1:70,lp:20000},
+  lf:{kf0:130,kf1:50,kfall:.1,kdur:.3,kvol:.95,sf:1200,sdur:.2,stone:170,svol:.7,cf:900,hf:4500,hdur:.06,ohdur:.3,tf0:160,tf1:85,lp:5500}
+};
+var VOZES={
+  bass:[['serra','Serra grave'],['sub','Sub grave'],['pluck','Pluck']],
+  lead:[['quad','Quadrada'],['serra','Serra'],['suave','Suave'],['sino','Sino']]
+};
 function semis(d){var sc=SCALES[S.beat.scale][1],i=Math.max(0,d-1);return sc[i%sc.length]+12*Math.floor(i/sc.length)}
 function midiHz(m){return 440*Math.pow(2,(m-69)/12)}
 function stepDur(){return 60/S.bpm/4}
 function loopLen(){return S.beat.bars*16}
 function PX(){return S.zoom||26}
+function snd(id){var b=S.beat;if(!b.snd)b.snd={};var o=b.snd[id];if(!o)o=b.snd[id]={src:'syn',pre:'',vol:80,tune:0,lp:100,rev:0};return o}
+function kitP(){return KITS[S.beat.kit]||KITS.cl}
+
+/* biblioteca: dados e decodificação */
+var LIB=[],bufCache={},curTrack='kick';
+function libGet(id){for(var i=0;i<LIB.length;i++)if(LIB[i].id===id)return LIB[i];return null}
+function loadBuf(id){
+  if(bufCache[id])return Promise.resolve(bufCache[id]);
+  var rec=libGet(id);if(!rec||!ctx)return Promise.resolve(null);
+  return rec.blob.arrayBuffer().then(function(ab){return new Promise(function(res,rej){ctx.decodeAudioData(ab,res,rej)})}).then(function(b){bufCache[id]=b;return b},function(){return null});
+}
+function preload(){
+  var ids={};IDS.forEach(function(i){var sr=snd(i).src;if(sr&&sr!=='syn')ids[sr]=1});
+  return Promise.all(Object.keys(ids).map(loadBuf));
+}
+
+function chainFor(c,d,id,o,K){
+  var g=c.createGain();g.gain.value=o.vol/80;
+  var cut=Math.min(200*Math.pow(100,o.lp/100),K.lp),out=g;
+  if(cut<19999){var f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;g.connect(f);out=f}
+  out.connect(d);
+  if(o.rev>0){var sg=c.createGain();sg.gain.value=o.rev/100*.8;out.connect(sg);sg.connect(getRev(c,d))}
+  return g;
+}
+function playSample(c,out,t,buf,rate,dur){
+  var sr=c.createBufferSource();sr.buffer=buf;sr.playbackRate.value=rate;
+  if(dur){var g=c.createGain();g.gain.setValueAtTime(1,t+Math.max(.02,dur-.03));g.gain.linearRampToValueAtTime(0,t+dur);sr.connect(g);g.connect(out);sr.start(t);sr.stop(t+dur+.02)}
+  else{sr.connect(out);sr.start(t);sr.stop(t+6)}
+}
+function bassVoice(c,d,t,f,dur,pre){
+  if(pre==='sub'){var l=Math.max(dur,.25);tone(c,d,t,f,l,'sine',.7,300);tone(c,d,t,f*2,l*.6,'triangle',.12,600)}
+  else if(pre==='pluck')tone(c,d,t,f,Math.min(Math.max(dur,.12),.35),'square',.35,900);
+  else{tone(c,d,t,f,dur,'sawtooth',.5,450);tone(c,d,t,f,dur,'sine',.5,300)}
+}
+function leadVoice(c,d,t,f,dur,pre){
+  if(pre==='serra')tone(c,d,t,f,dur,'sawtooth',.18,3000);
+  else if(pre==='suave')tone(c,d,t,f,dur,'triangle',.35,3500);
+  else if(pre==='sino')bell(c,d,t,f,Math.max(dur,.4));
+  else tone(c,d,t,f,dur,'square',.2,2400);
+}
 function hit(id,c,d,t,deg,len){
-  var sd=stepDur(),k=S.beat.key,f,dur;
-  if(id==='kick')sweep(c,d,t,150,42,.12,.35,1);
-  else if(id==='snare'){noise(c,d,t,.18,1800,'bandpass',.8);tone(c,d,t,190,.08,'triangle',.5,3000)}
-  else if(id==='clap'){for(var j=0;j<3;j++)noise(c,d,t+j*.011,.03,1200,'bandpass',.55);noise(c,d,t+.033,.16,1200,'bandpass',.6)}
-  else if(id==='hat')noise(c,d,t,.05,7000,'highpass',.3);
-  else if(id==='ohat')noise(c,d,t,.28,7000,'highpass',.26);
-  else if(id==='tom')sweep(c,d,t,180,90,.15,.28,.8);
-  else if(id==='bass'){f=midiHz(36+k+semis(deg));dur=Math.max(.12,(len||2)*sd);tone(c,d,t,f,dur,'sawtooth',.5,450);tone(c,d,t,f,dur,'sine',.5,300)}
-  else if(id==='lead'){dur=Math.max(.1,(len||1)*sd);tone(c,d,t,midiHz(60+k+semis(deg)),dur,'square',.2,2400)}
+  var o=snd(id),K=kitP(),tm=Math.pow(2,o.tune/12),out=chainFor(c,d,id,o,K),sd=stepDur(),k=S.beat.key;
+  var lib=(o.src&&o.src!=='syn')?libGet(o.src):null,buf=lib?bufCache[lib.id]:null;
+  if(buf){
+    var rate=tm;
+    if(MEL[id])rate=Math.pow(2,((id==='bass'?36:60)+k+semis(deg)+o.tune-lib.root)/12);
+    playSample(c,out,t,buf,rate,MEL[id]?Math.max(.12,(len||(id==='bass'?2:1))*sd):0);
+    return;
+  }
+  if(id==='kick')sweep(c,out,t,K.kf0*tm,K.kf1*tm,K.kfall,K.kdur,K.kvol);
+  else if(id==='snare'){noise(c,out,t,K.sdur,K.sf*tm,'bandpass',.8);tone(c,out,t,K.stone*tm,.08,'triangle',K.svol*.6,3000)}
+  else if(id==='clap'){for(var j=0;j<3;j++)noise(c,out,t+j*.011,.03,K.cf*tm,'bandpass',.55);noise(c,out,t+.033,.16,K.cf*tm,'bandpass',.6)}
+  else if(id==='hat')noise(c,out,t,K.hdur,K.hf*tm,'highpass',.3);
+  else if(id==='ohat')noise(c,out,t,K.ohdur,K.hf*tm,'highpass',.26);
+  else if(id==='tom')sweep(c,out,t,K.tf0*tm,K.tf1*tm,.15,.28,.8);
+  else if(id==='bass')bassVoice(c,out,t,midiHz(36+k+semis(deg))*tm,Math.max(.12,(len||2)*sd),o.pre);
+  else if(id==='lead')leadVoice(c,out,t,midiHz(60+k+semis(deg))*tm,Math.max(.1,(len||1)*sd),o.pre);
 }
 /* agenda os sons cujo tempo (em passos) está em [a,b); tA é o instante de áudio de a */
 function schedWindow(c,d,a,b,tA){
@@ -703,12 +854,172 @@ function phLoop(){if(!playing)return;updatePH();raf=requestAnimationFrame(phLoop
 function toggle(){
   if(playing){playing=false;clearInterval(timer);cancelAnimationFrame(raf);$('play').textContent='▶ Tocar';var p=$('ph');if(p)p.hidden=true;return}
   if(!ac()){$('play').textContent='Sem áudio neste navegador';return}
-  playing=true;cursor=0;cursorT=ctx.currentTime+.06;sched();timer=setInterval(sched,25);$('play').textContent='■ Parar';phLoop();
+  var btn=$('play');btn.disabled=true;
+  preload().then(function(){
+    btn.disabled=false;if(playing)return;
+    playing=true;cursor=0;cursorT=ctx.currentTime+.06;sched();timer=setInterval(sched,25);btn.textContent='■ Parar';phLoop();
+  });
 }
 $('play').addEventListener('click',toggle);
 
 function twoStep(btn,fn){var orig=btn.textContent,t=null;btn.addEventListener('click',function(){if(t){clearTimeout(t);t=null;btn.textContent=orig;fn();return}btn.textContent='Confirmar?';t=setTimeout(function(){t=null;btn.textContent=orig},3000)})}
 function clone(o){return JSON.parse(JSON.stringify(o))}
+
+/* editor de som da linha */
+function fmtTune(v){return (v>0?'+':'')+v+' st'}
+function drawSnd(){
+  var id=curTrack,o=snd(id),name=TR.filter(function(t){return t[0]===id})[0][1];
+  $('sndtitle').textContent='Som da linha: '+name;
+  var sel=$('snd_src');sel.textContent='';
+  sel.appendChild(h('option',{value:'syn',text:'Sintetizado'}));
+  LIB.slice().sort(function(a,b){var ma=a.cat===name?0:1,mb=b.cat===name?0:1;return ma-mb||a.name.localeCompare(b.name)}).forEach(function(r){
+    sel.appendChild(h('option',{value:r.id,text:r.name+' ('+r.cat+')'}));
+  });
+  var miss=o.src!=='syn'&&!libGet(o.src);
+  if(miss)sel.appendChild(h('option',{value:o.src,text:'Som não encontrado'}));
+  sel.value=o.src;
+  $('sndmiss').textContent=miss?'Este som não está na biblioteca deste aparelho. A linha toca o som sintetizado no lugar.':'';
+  var pw=$('snd_prew'),pre=$('snd_pre'),opts=VOZES[id]||null;pre.textContent='';
+  pw.hidden=!(opts&&o.src==='syn');
+  if(opts){opts.forEach(function(p){pre.appendChild(h('option',{value:p[0],text:p[1]}))});pre.value=o.pre||opts[0][0]}
+  $('snd_vol').value=o.vol;$('snd_volv').textContent=o.vol;
+  $('snd_tune').value=o.tune;$('snd_tunev').textContent=fmtTune(o.tune);
+  $('snd_lp').value=o.lp;$('snd_lpv').textContent=o.lp;
+  $('snd_rev').value=o.rev;$('snd_revv').textContent=o.rev;
+}
+$('snd_src').addEventListener('change',function(){snd(curTrack).src=this.value;save();drawSnd();if(ac())preload()});
+$('snd_pre').addEventListener('change',function(){snd(curTrack).pre=this.value;save()});
+['vol','tune','lp','rev'].forEach(function(k){
+  $('snd_'+k).addEventListener('input',function(){
+    var v=+this.value;snd(curTrack)[k]=v;$('snd_'+k+'v').textContent=k==='tune'?fmtTune(v):v;save();
+  });
+});
+$('snd_try').addEventListener('click',function(){
+  if(!ac())return;var id=curTrack;
+  preload().then(function(){hit(id,ctx,master,ctx.currentTime+.02,1,id==='bass'?3:2)});
+});
+$('drumkit').addEventListener('change',function(){S.beat.kit=this.value;save()});
+
+/* biblioteca de sons (IndexedDB) */
+var CATS=['Bumbo','Caixa','Palma','Chimbal','Chimbal aberto','Tom','Baixo','Melodia','Outro'];
+var NOTE_N=['Dó','Dó#','Ré','Ré#','Mi','Fá','Fá#','Sol','Sol#','Lá','Lá#','Si'];
+var libMem=false,dbP=null,libCat='',prevSrc=null;
+function getDb(){
+  if(!dbP)dbP=new Promise(function(res,rej){
+    try{var r=indexedDB.open('prodj-sons',1);r.onupgradeneeded=function(){r.result.createObjectStore('sons',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}
+  });
+  return dbP;
+}
+function idbAll(){return getDb().then(function(d){return new Promise(function(res,rej){var q=d.transaction('sons').objectStore('sons').getAll();q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
+function idbPut(rec){return getDb().then(function(d){return new Promise(function(res,rej){var t=d.transaction('sons','readwrite');t.objectStore('sons').put(rec);t.oncomplete=res;t.onerror=function(){rej(t.error)};t.onabort=function(){rej(t.error)}})})}
+function idbDel(id){return getDb().then(function(d){return new Promise(function(res,rej){var t=d.transaction('sons','readwrite');t.objectStore('sons').delete(id);t.oncomplete=res;t.onerror=function(){rej(t.error)}})})}
+function persist(rec){return idbPut(rec).catch(function(){libMem=true;drawLibNote();throw new Error('persist')})}
+function loadLib(){
+  idbAll().then(function(rows){LIB=rows;drawLib();drawSnd()}).catch(function(){libMem=true;drawLib()});
+}
+function guessCat(n){
+  n=n.toLowerCase();
+  if(/open.?hat|ohat|chimbal.?aberto|hh.?open/.test(n))return 'Chimbal aberto';
+  if(/hat|chimbal|hihat|hh/.test(n))return 'Chimbal';
+  if(/kick|bumbo|bd\b/.test(n))return 'Bumbo';
+  if(/snare|caixa|rim/.test(n))return 'Caixa';
+  if(/clap|palma/.test(n))return 'Palma';
+  if(/tom\b|tom[_ -]/.test(n))return 'Tom';
+  if(/bass|baixo|808|sub/.test(n))return 'Baixo';
+  if(/lead|synth|melod|pad|keys|piano|bell|sino/.test(n))return 'Melodia';
+  return 'Outro';
+}
+function noteName(m){return NOTE_N[m%12]+(Math.floor(m/12)-1)}
+function libMsg(t){var e=$('libmsg');if(e)e.textContent=t||''}
+function addToLib(f){
+  if(f.size>20*1024*1024)return Promise.reject(new Error('grande'));
+  if(LIB.length>=200)return Promise.reject(new Error('cheia'));
+  if(!ac())return Promise.reject(new Error('audio'));
+  return f.arrayBuffer().then(function(ab){return new Promise(function(res,rej){ctx.decodeAudioData(ab.slice(0),res,rej)})}).then(function(buf){
+    var rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:f.name.replace(/\.[^.]+$/,'').slice(0,40)||'Som',file:f.name,
+      cat:guessCat(f.name),root:60,blob:f,dur:buf.duration,size:f.size,ts:Date.now()};
+    bufCache[rec.id]=buf;LIB.push(rec);
+    return persist(rec).catch(function(){}).then(function(){return rec});
+  });
+}
+function addMany(files){
+  var ok=0,bad=[];
+  return files.reduce(function(p,f){
+    return p.then(function(){return addToLib(f).then(function(){ok++},function(e){bad.push(f.name+(e.message==='grande'?' (acima de 20 MB)':e.message==='cheia'?' (biblioteca cheia)':''))})});
+  },Promise.resolve()).then(function(){
+    drawLib();drawSnd();
+    var m=ok?(ok+(ok>1?' sons adicionados.':' som adicionado.')):'Nenhum som adicionado.';
+    if(bad.length)m+=' Não consegui abrir: '+bad.join(', ')+'.';
+    libMsg(m);
+  });
+}
+function previewSound(r){
+  if(!ac())return;
+  loadBuf(r.id).then(function(buf){
+    if(!buf)return;
+    if(prevSrc){try{prevSrc.stop()}catch(e){}}
+    var sr=ctx.createBufferSource();sr.buffer=buf;sr.connect(master);sr.start();prevSrc=sr;
+  });
+}
+function fld(label,el){return h('label',{},[document.createTextNode(label),el])}
+function drawLibNote(){
+  var tot=LIB.reduce(function(a,r){return a+r.size},0);
+  var t=LIB.length+(LIB.length===1?' som, ':' sons, ')+(tot/1048576).toFixed(1)+' MB. Os sons ficam só neste aparelho.';
+  if(libMem)t+=' O armazenamento do navegador não está disponível, então os sons valem só até fechar a página.';
+  var e=$('libnote');if(e)e.textContent=t;
+  var b=$('libzipbtn');if(b)b.disabled=!LIB.length;
+}
+function drawLib(){
+  var ul=$('liblist');ul.textContent='';
+  var list=LIB.filter(function(r){return !libCat||r.cat===libCat}).sort(function(a,b){return b.ts-a.ts});
+  if(!list.length)ul.appendChild(h('li',{class:'empty',text:LIB.length?'Nenhum som nesta categoria.':'A biblioteca está vazia. Toque em Adicionar sons e escolha arquivos de áudio do seu aparelho.',style:'border:0'}));
+  list.forEach(function(r){
+    var nm=h('input',{type:'text',maxlength:'40',value:r.name,'aria-label':'Nome do som'});
+    nm.addEventListener('change',function(){r.name=nm.value.trim()||r.name;persist(r).catch(function(){});drawLib();drawSnd()});
+    var ct=h('select',{'aria-label':'Categoria'});CATS.forEach(function(c){ct.appendChild(h('option',{value:c,text:c}))});ct.value=r.cat;
+    ct.addEventListener('change',function(){r.cat=ct.value;persist(r).catch(function(){});drawLib();drawSnd()});
+    var fields=[fld('Nome',nm),fld('Categoria',ct)];
+    if(r.cat==='Baixo'||r.cat==='Melodia'||r.cat==='Outro'){
+      var ns=h('select',{'aria-label':'Nota original'}),os=h('select',{'aria-label':'Oitava original'});
+      NOTE_N.forEach(function(n,i){ns.appendChild(h('option',{value:i,text:n}))});
+      [1,2,3,4,5,6].forEach(function(o){os.appendChild(h('option',{value:o,text:String(o)}))});
+      ns.value=r.root%12;os.value=Math.max(1,Math.min(6,Math.floor(r.root/12)-1));
+      function setRoot(){r.root=(+os.value+1)*12+(+ns.value);persist(r).catch(function(){})}
+      ns.addEventListener('change',setRoot);os.addEventListener('change',setRoot);
+      fields.push(fld('Nota original',ns),fld('Oitava',os));
+    }
+    var use=h('select',{'aria-label':'Usar em'});use.appendChild(h('option',{value:'',text:'Usar em…'}));
+    TR.forEach(function(t){use.appendChild(h('option',{value:t[0],text:t[1]}))});
+    use.addEventListener('change',function(){
+      var tid=use.value;if(!tid)return;
+      snd(tid).src=r.id;curTrack=tid;save();use.value='';drawSeq();drawSnd();preload();
+      libMsg('"'+r.name+'" aplicado em '+TR.filter(function(t){return t[0]===tid})[0][1]+'. Abra Beats para ouvir.');
+    });
+    var del=h('button',{class:'btn ghost small',text:'Remover'});
+    twoStep(del,function(){
+      LIB=LIB.filter(function(x){return x.id!==r.id});delete bufCache[r.id];idbDel(r.id).catch(function(){});drawLib();drawSnd();
+    });
+    ul.appendChild(h('li',{class:'libitem'},[
+      h('div',{class:'libgrid'},fields),
+      h('div',{class:'libacts'},[
+        h('span',{class:'s',text:r.dur.toFixed(2)+' s · '+(r.size/1024<1024?Math.round(r.size/1024)+' KB':(r.size/1048576).toFixed(1)+' MB')+(r.cat==='Baixo'||r.cat==='Melodia'||r.cat==='Outro'?' · original '+noteName(r.root):'')}),
+        h('button',{class:'btn small',text:'▶ Ouvir',onclick:function(){previewSound(r)}}),use,del])]));
+  });
+  drawLibNote();
+}
+$('libfile').addEventListener('change',function(){var fs=[].slice.call(this.files);this.value='';libMsg('Adicionando…');addMany(fs)});
+CATS.forEach(function(c){$('libcat').appendChild(h('option',{value:c,text:c}))});
+$('libcat').addEventListener('change',function(){libCat=this.value;drawLib()});
+$('libzipbtn').addEventListener('click',function(){
+  var btn=this;if(!dl||!LIB.length)return;btn.disabled=true;libMsg('Preparando…');
+  var seen={};
+  Promise.all(LIB.map(function(r,i){return r.blob.arrayBuffer().then(function(ab){
+    var n=(r.file||r.name+'.wav').replace(/[^\w.\- ]/g,'_');if(seen[n])n=(i+1)+'-'+n;seen[n]=1;
+    return {name:n,u8:new Uint8Array(ab)};
+  })})).then(function(files){return dl.save({filename:'prodj-sons.zip',data:zipMany(files)})}).then(function(){libMsg('Pronto.')},function(e){
+    libMsg((e&&e.code==='declined')?'Download cancelado.':'Não foi possível baixar neste aparelho.');
+  }).then(function(){btn.disabled=!LIB.length});
+});
 
 /* linha do tempo */
 var sel=null,elOf=new WeakMap(),lastL={bass:2,lead:1};
@@ -773,7 +1084,7 @@ function drawSeq(){
   tl.appendChild(h('div',{class:'lrow'},[h('div',{class:'trh sp'}),ru]));
   TR.forEach(function(tr){
     var id=tr[0],mel=!!MEL[id],muted=!!b.mute[id];
-    var head=h('div',{class:'trh'},[h('span',{class:'n',text:tr[1]}),
+    var head=h('div',{class:'trh'},[h('button',{class:'n lbtn'+(curTrack===id?' cur':''),text:tr[1],'aria-label':'Editar o som de '+tr[1],onclick:function(){curTrack=id;drawSeq();drawSnd()}}),
       h('button',{class:'mute'+(muted?' on':''),text:'M','aria-label':'Silenciar '+tr[1],'aria-pressed':String(muted),onclick:function(){S.beat.mute[id]=!muted;save();drawSeq()}})]);
     var lane=h('div',{class:'lane'+(mel?' mel':'')+(muted?' muted':''),'aria-label':'Linha do tempo: '+tr[1]});
     lane.style.width=(L*px)+'px';lane.style.height=(mel?(len+1)*rowH:36)+'px';
@@ -805,7 +1116,7 @@ $('delsel').addEventListener('click',function(){if(sel)removeEv(sel.id,sel.ev)})
 
 function fillBeatCtl(){
   setVal('bpm',S.bpm);setVal('mbpm',S.mbpm);
-  [['bars',String(S.beat.bars)],['snap',String(S.snap)],['zoom',String(S.zoom)],['key',String(S.beat.key)],['scale',S.beat.scale]].forEach(function(p){var e=$(p[0]);if(e&&document.activeElement!==e)e.value=p[1]});
+  [['bars',String(S.beat.bars)],['snap',String(S.snap)],['zoom',String(S.zoom)],['key',String(S.beat.key)],['scale',S.beat.scale],['drumkit',S.beat.kit||'cl']].forEach(function(p){var e=$(p[0]);if(e&&document.activeElement!==e)e.value=p[1]});
   var m=$('metro');if(m)m.checked=!!S.metro;
 }
 KEYS.forEach(function(n,i){$('key').appendChild(h('option',{value:i,text:n}))});
@@ -824,7 +1135,8 @@ $('tap').addEventListener('click',mkTap(function(b){S.bpm=b;$('bpm').value=b;sav
 
 twoStep($('loadpreset'),function(){
   var id=$('preset').value;
-  if(id==='zero'){S.beat=emptyBeat()}else{var p=PRESETS[id];S.beat=beatFrom(p);S.bpm=p.bpm}
+  var old=S.beat;if(id==='zero'){S.beat=emptyBeat()}else{var p=PRESETS[id];S.beat=beatFrom(p);S.bpm=p.bpm}
+  S.beat.kit=old.kit;S.beat.snd=old.snd;
   save();fillBeatCtl();drawSeq();
 });
 $('vary').addEventListener('click',function(){
@@ -849,7 +1161,7 @@ $('rndmel').addEventListener('click',function(){
   }
   S.beat.ev.lead=out;save();drawSeq();
 });
-twoStep($('clear'),function(){var b=emptyBeat();b.key=S.beat.key;b.scale=S.beat.scale;b.bars=S.beat.bars;S.beat=b;save();drawSeq()});
+twoStep($('clear'),function(){var b=emptyBeat();b.key=S.beat.key;b.scale=S.beat.scale;b.bars=S.beat.bars;b.kit=S.beat.kit;b.snd=S.beat.snd;S.beat=b;save();drawSeq()});
 $('quant').addEventListener('click',function(){
   var q=S.snap||1,L=loopLen();
   IDS.forEach(function(id){S.beat.ev[id].forEach(function(e){
@@ -917,22 +1229,28 @@ function crc32(u8){
   var t=crc32.t;if(!t){t=crc32.t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}
   var r=0xFFFFFFFF;for(var i=0;i<u8.length;i++)r=t[(r^u8[i])&255]^(r>>>8);return (r^0xFFFFFFFF)>>>0;
 }
-function zipOne(name,u8){
-  var nb=new TextEncoder().encode(name),crc=crc32(u8),sz=u8.length;
-  var lh=new DataView(new ArrayBuffer(30)),ch=new DataView(new ArrayBuffer(46)),ec=new DataView(new ArrayBuffer(22));
-  lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);
-  lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nb.length,true);
-  ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);
-  ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nb.length,true);
-  ec.setUint32(0,0x06054b50,true);ec.setUint16(8,1,true);ec.setUint16(10,1,true);ec.setUint32(12,46+nb.length,true);ec.setUint32(16,30+nb.length+sz,true);
-  return new Blob([lh,nb,u8,ch,nb,ec],{type:'application/zip'});
+function zipMany(files){
+  var enc=new TextEncoder(),parts=[],cds=[],off=0,cdSize=0;
+  files.forEach(function(f){
+    var nb=enc.encode(f.name),crc=crc32(f.u8),sz=f.u8.length;
+    var lh=new DataView(new ArrayBuffer(30)),ch=new DataView(new ArrayBuffer(46));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nb.length,true);
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nb.length,true);ch.setUint32(42,off,true);
+    parts.push(lh,nb,f.u8);cds.push(ch,nb);off+=30+nb.length+sz;cdSize+=46+nb.length;
+  });
+  var ec=new DataView(new ArrayBuffer(22));
+  ec.setUint32(0,0x06054b50,true);ec.setUint16(8,files.length,true);ec.setUint16(10,files.length,true);ec.setUint32(12,cdSize,true);ec.setUint32(16,off,true);
+  return new Blob(parts.concat(cds,[ec]),{type:'application/zip'});
 }
+function zipOne(name,u8){return zipMany([{name:name,u8:u8}])}
 $('wav').addEventListener('click',function(){
   var btn=this,msg=$('wavmsg');
   if(!dl)return;
   if(!ac()){msg.textContent='Sem áudio neste navegador.';return}
   btn.disabled=true;msg.textContent='Gerando…';
-  renderBeat(+$('reps').value||4).then(function(buf){
+  preload().then(function(){return renderBeat(+$('reps').value||4)}).then(function(buf){
     var u8=new Uint8Array(toWav(buf)),base='prodj-batida-'+S.bpm+'bpm';
     return dl.save({filename:base+'.wav',data:new Blob([u8],{type:'audio/wav'})});
   }).then(function(){msg.textContent='Pronto.'},function(e){
@@ -944,7 +1262,7 @@ function initDownloads(){
     var u=URL.createObjectURL(r.data),a=document.createElement('a');a.href=u;a.download=r.filename;document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(u)},4000);res({status:'saved'});
   })}};
-  $('wavbox').hidden=false;
+  $('wavbox').hidden=false;$('libbackup').hidden=false;
 }
 
 /* metrônomo do estúdio */
@@ -967,6 +1285,7 @@ $('mtap').addEventListener('click',mkTap(function(b){S.mbpm=b;$('mbpm').value=b;
 
 /* takes */
 var takes=[];
+function alert2(m){var e=$('takemsg');if(e){e.textContent=m;setTimeout(function(){e.textContent=''},3500)}}
 function drawTakes(){
   var ul=$('takes');ul.textContent='';
   if(!takes.length){ul.appendChild(h('li',{class:'empty',text:'Nenhum take importado ainda.',style:'border:0;padding-top:12px'}));return}
@@ -974,14 +1293,16 @@ function drawTakes(){
     var li=h('li',{style:'display:block'},[
       h('div',{style:'display:flex;justify-content:space-between;gap:10px;align-items:center'},[
         h('div',{class:'t',text:t.name,style:'min-width:0;overflow-wrap:anywhere;font-weight:600'}),
-        h('button',{class:'btn ghost small',text:'Remover',onclick:function(){URL.revokeObjectURL(t.url);takes.splice(i,1);drawTakes()}})]),
+        h('div',{style:'display:flex;gap:6px;flex:0 0 auto'},[
+          h('button',{class:'btn small',text:'Guardar','aria-label':'Guardar na biblioteca de sons',onclick:function(){addToLib(t.file).then(function(){drawLib();drawSnd();alert2('Guardado na aba Sons.')},function(){alert2('Não foi possível guardar este áudio.')})}}),
+          h('button',{class:'btn ghost small',text:'Remover',onclick:function(){URL.revokeObjectURL(t.url);takes.splice(i,1);drawTakes()}})])]),
       h('audio',{controls:'controls',src:t.url})]);
     ul.appendChild(li);
   });
 }
 ['takefile','takerec'].forEach(function(id){
   $(id).addEventListener('change',function(){
-    [].forEach.call(this.files,function(f){takes.push({name:f.name,url:URL.createObjectURL(f)})});
+    [].forEach.call(this.files,function(f){takes.push({name:f.name,url:URL.createObjectURL(f),file:f})});
     this.value='';drawTakes();
   });
 });
@@ -1132,7 +1453,7 @@ function calc(){
 ['c_custo','c_preco','c_unit','c_taxa'].forEach(function(i){$(i).addEventListener('input',calc)});
 
 /* ---------- init ---------- */
-drawSeq();fillBeatCtl();drawBeats();drawTakes();kit();drawShows();posts();drawRels();drawMoney();drawChecks();calc();
+drawSeq();fillBeatCtl();drawBeats();drawSnd();drawLib();loadLib();drawTakes();kit();drawShows();posts();drawRels();drawMoney();drawChecks();calc();
 (function(){
   var PHONE='';
   var a=$('fbsend');
