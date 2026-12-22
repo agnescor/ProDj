@@ -288,7 +288,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
           <input id="libfile" class="vh" type="file" accept="audio/*" multiple><label class="filebtn" for="libfile">+ Adicionar sons</label>
           <div class="f w" style="min-width:170px"><label for="libcat" style="position:absolute;left:-9999px">Filtrar por categoria</label><select id="libcat"><option value="">Todas as categorias</option></select></div>
         </div>
-        <span class="tag" id="libmsg"></span>
+        <span class="tag" id="libmsg"></span> <span class="tag" id="libcloud"></span>
         <ul class="list" id="liblist"></ul>
         <p class="note" id="libnote"></p>
       </div>
@@ -913,9 +913,88 @@ function getDb(){
 function idbAll(){return getDb().then(function(d){return new Promise(function(res,rej){var q=d.transaction('sons').objectStore('sons').getAll();q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
 function idbPut(rec){return getDb().then(function(d){return new Promise(function(res,rej){var t=d.transaction('sons','readwrite');t.objectStore('sons').put(rec);t.oncomplete=res;t.onerror=function(){rej(t.error)};t.onabort=function(){rej(t.error)}})})}
 function idbDel(id){return getDb().then(function(d){return new Promise(function(res,rej){var t=d.transaction('sons','readwrite');t.objectStore('sons').delete(id);t.oncomplete=res;t.onerror=function(){rej(t.error)}})})}
-function persist(rec){return idbPut(rec).catch(function(){libMem=true;drawLibNote();throw new Error('persist')})}
+function persist(rec){return idbPut(rec).catch(function(){libMem=true;drawLibNote();throw new Error('persist')}).then(function(){cloudTouch(rec)})}
+var libReady=null;
 function loadLib(){
-  idbAll().then(function(rows){LIB=rows;drawLib();drawSnd()}).catch(function(){libMem=true;drawLib()});
+  libReady=idbAll().then(function(rows){LIB=rows;drawLib();drawSnd()}).catch(function(){libMem=true;drawLib()});
+  return libReady;
+}
+
+/* ---------- sons na nuvem (sincroniza entre aparelhos) ---------- */
+var cloud={assets:null,ref:null,last:[],tomb:{},timer:null,busy:{},fail:0,on:false};
+function cloudStatus(t){var e=$('libcloud');if(e)e.textContent=t||''}
+function b64enc(ab){var u=new Uint8Array(ab),o=[],i;for(i=0;i<u.length;i+=0x8000)o.push(String.fromCharCode.apply(null,u.subarray(i,i+0x8000)));return btoa(o.join(''))}
+function b64dec(t){var b=atob(t.replace(/\s/g,'')),u=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function metaOf(r){return {id:r.id,name:r.name,file:r.file,cat:r.cat,root:r.root,dur:r.dur,size:r.size,ts:r.ts,mt:r.mt||0,aid:r.aid,mime:(r.blob&&r.blob.type)||''}}
+function cloudPush(){
+  if(!cloud.ref)return;clearTimeout(cloud.timer);
+  cloud.timer=setTimeout(function(){
+    var mine={},items=[];
+    LIB.forEach(function(r){if(r.aid){mine[r.id]=1;items.push(metaOf(r))}});
+    cloud.last.forEach(function(m){if(!mine[m.id]&&!cloud.tomb[m.id])items.push(m)});
+    cloud.ref.set({items:items,updatedAt:Date.now()}).then(function(){cloud.last=items},function(){cloudStatus('Não consegui salvar a lista de sons na nuvem.')});
+  },700);
+}
+function cloudTouch(r){
+  if(!cloud.ref||!cloud.assets||cloud.busy[r.id])return;
+  if(r.aid){r.mt=Date.now();idbPut(r).catch(function(){});cloudPush();return}
+  cloud.busy[r.id]=1;cloudStatus('Enviando "'+r.name+'" para a nuvem…');
+  r.blob.arrayBuffer().then(function(ab){
+    return cloud.assets.upload(new Blob([b64enc(ab)],{type:'text/plain'}),{type:'text/plain'});
+  }).then(function(res){
+    r.aid=res.id;r.mt=Date.now();return idbPut(r)
+  }).then(function(){cloudStatus('Sons sincronizados.');cloudPush()},function(e){
+    cloudStatus((e&&e.code==='quota_exceeded')?'Espaço da nuvem cheio. O som continua neste aparelho.':'Não consegui enviar "'+r.name+'" para a nuvem. Ele continua neste aparelho.');
+  }).then(function(){delete cloud.busy[r.id]});
+}
+function cloudDel(r){
+  if(!r.aid||!cloud.ref)return;
+  cloud.tomb[r.id]=1;
+  if(cloud.assets)cloud.assets.delete(r.aid).catch(function(){});
+  cloudPush();
+}
+function cloudGet(m){
+  cloud.busy[m.id]=1;
+  return fetch('/_blob/'+m.aid).then(function(x){if(!x.ok)throw new Error('http');return x.text()}).then(function(t){
+    var rec={id:m.id,name:m.name,file:m.file,cat:m.cat,root:m.root,dur:m.dur,size:m.size,ts:m.ts,mt:m.mt,aid:m.aid,
+      blob:new Blob([b64dec(t)],{type:m.mime||'audio/wav'})};
+    return idbPut(rec).catch(function(){}).then(function(){LIB.push(rec)});
+  }).catch(function(){cloud.fail++}).then(function(){delete cloud.busy[m.id]});
+}
+function cloudRemote(snap){
+  (libReady||Promise.resolve()).then(function(){
+    var data=snap.exists?snap.data():null,items=(data&&data.items)||[],fresh=!(snap.metadata&&snap.metadata.fromCache),
+        rm={},jobs=[],changed=false;
+    items=items.filter(function(m){return m&&m.id&&m.aid});
+    cloud.last=items;
+    items.forEach(function(m){
+      rm[m.id]=1;var l=libGet(m.id);
+      if(!l){if(!cloud.tomb[m.id]&&!cloud.busy[m.id])jobs.push(m)}
+      else if((m.mt||0)>(l.mt||0)){l.name=m.name;l.cat=m.cat;l.root=m.root;l.mt=m.mt;if(!l.aid)l.aid=m.aid;idbPut(l).catch(function(){});changed=true}
+    });
+    if(fresh)LIB.slice().forEach(function(l){
+      if(l.aid&&!rm[l.id]&&!cloud.busy[l.id]){LIB=LIB.filter(function(x){return x.id!==l.id});delete bufCache[l.id];idbDel(l.id).catch(function(){});changed=true}
+    });
+    if(cloud.assets&&fresh)LIB.forEach(function(l){if(!l.aid)cloudTouch(l)});
+    if(!jobs.length){if(changed){drawLib();drawSnd()}cloudStatus(cloud.fail?'Alguns sons não baixaram da nuvem.':'Sons sincronizados.');return}
+    cloudStatus('Baixando '+jobs.length+(jobs.length>1?' sons':' som')+' da nuvem…');cloud.fail=0;
+    return jobs.reduce(function(p,m){return p.then(function(){return cloudGet(m)})},Promise.resolve()).then(function(){
+      drawLib();drawSnd();
+      cloudStatus(cloud.fail?cloud.fail+' som(ns) não baixaram da nuvem. Adicione de novo neste aparelho.':'Sons sincronizados.');
+    });
+  });
+}
+function initCloudSounds(){
+  var c=window.claude;if(!c||!c.use)return;
+  Promise.all([c.use('db'),c.use('user'),c.use('assets')]).then(function(r){
+    var db=r[0],user=r[1];cloud.assets=r[2];if(!db||!user)return;
+    return user.id().then(function(id){
+      if(!id)return;
+      cloud.ref=db.doc('data/users/'+id+'/sounds');cloud.on=true;
+      cloudStatus(cloud.assets?'Conectando à nuvem…':'Sua conta só baixa sons da nuvem, não envia.');
+      cloud.ref.onSnapshot(cloudRemote,function(){cloudStatus('Nuvem indisponível. Os sons continuam neste aparelho.')});
+    });
+  }).catch(function(){});
 }
 function guessCat(n){
   n=n.toLowerCase();
@@ -997,7 +1076,7 @@ function drawLib(){
     });
     var del=h('button',{class:'btn ghost small',text:'Remover'});
     twoStep(del,function(){
-      LIB=LIB.filter(function(x){return x.id!==r.id});delete bufCache[r.id];idbDel(r.id).catch(function(){});drawLib();drawSnd();
+      LIB=LIB.filter(function(x){return x.id!==r.id});delete bufCache[r.id];idbDel(r.id).catch(function(){});cloudDel(r);drawLib();drawSnd();
     });
     ul.appendChild(h('li',{class:'libitem'},[
       h('div',{class:'libgrid'},fields),
@@ -1470,7 +1549,7 @@ drawSeq();fillBeatCtl();drawBeats();drawSnd();drawLib();loadLib();drawTakes();ki
   ['fb_tipo','fb_area','fb_msg'].forEach(function(i){$(i).addEventListener('input',upd)});
   upd();
 })();
-initSync();initDictation();initDownloads();
+initSync();initCloudSounds();initDictation();initDownloads();
 })();
 </script>
 <script>
