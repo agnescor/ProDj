@@ -28,9 +28,12 @@ Passo 3: compartilhar
 Cole o endereço no WhatsApp. Quem abrir pode instalar do mesmo jeito.
 
 Para atualizar o app depois
-Troque os arquivos na hospedagem. Se mudar o sw.js ou os ícones, altere o número em "prodj-v1" no topo do sw.js para forçar a atualização.
+Troque os arquivos na hospedagem. Se mudar o sw.js ou os ícones, altere o número em "prodj-v4" no topo do sw.js para forçar a atualização.
 
 Limites
 - Os dados ficam só no aparelho. Limpar os dados do navegador ou desinstalar o app apaga tudo.
-- Não há sincronização entre aparelhos.
+- Sem a nuvem ligada (NUVEM.txt), não há sincronização entre aparelhos.
 - Não grava áudio dentro do app. O botão "Gravar take" abre o gravador do celular.
+
+Sincronizar entre aparelhos (opcional)
+Veja o arquivo NUVEM.txt. Ele explica como ligar uma conta gratuita do Supabase para guardar dados e sons na nuvem. Sem isso, o app funciona normalmente, só no aparelho.

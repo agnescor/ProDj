@@ -9,6 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script src="config.js"></script>
+<script src="cloud.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap">
 <style>
 /* Layout: cabeçalho com nome + 4 abas (Estúdio, Divulgação, Carreira, Distribuição); cada aba é uma pilha de painéis em grade de 1 a 2 colunas. */
@@ -474,7 +476,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
           <h3>Kit de bateria</h3>
           <p>Na linha de controles do Beats, o <b>Kit de bateria</b> muda o jeito dos sons sintetizados: Clássico, 808 (grave longo) e Lo-fi (som abafado).</p>
           <h3>Onde ficam os sons</h3>
-          <p>A biblioteca fica só neste aparelho. Se você abrir uma batida salva em outro aparelho que não tem o som, a linha toca o som sintetizado no lugar. Guarde os arquivos originais, ou use a cópia de segurança em ZIP quando ela aparecer.</p>
+          <p>A biblioteca fica neste aparelho. Se o painel Conta e nuvem estiver ativo, os sons também sincronizam com os outros aparelhos em que você entrar com a sua conta. Sem isso, uma batida aberta em outro aparelho toca o som sintetizado no lugar dos sons que faltam. Guarde os arquivos originais, ou use a cópia de segurança em ZIP quando ela aparecer.</p>
           <p>Em Estúdio, o botão <b>Guardar</b> em um take manda a gravação para a biblioteca.</p>
         </div></details>
 
@@ -496,8 +498,8 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
         </div></details>
 
         <details><summary>Onde ficam os seus dados</summary><div class="man">
-          <p>Perfil, shows, lançamentos, caixa, checklist, caderno, batidas e a biblioteca de sons ficam salvos neste aparelho, dentro do app. Nada é enviado para a nuvem, e ninguém mais vê os seus dados.</p>
-          <p>Limpar os dados do navegador ou desinstalar o app apaga tudo. Para guardar fora do app, use <b>Baixar áudio</b> nas batidas e <b>Baixar todos os sons</b> na aba Sons. Os dados não passam de um aparelho para outro.</p>
+          <p>Perfil, shows, lançamentos, caixa, checklist, caderno, batidas e a biblioteca de sons ficam salvos neste aparelho, dentro do app. Sem conta, nada é enviado para a nuvem, e ninguém mais vê os seus dados.</p>
+          <p>Se a aba Sons mostrar o painel <b>Conta e nuvem</b>, você pode entrar ou criar uma conta para sincronizar dados e sons entre celular e computador. O indicador no topo mostra o estado. Sem conta, limpar os dados do navegador ou desinstalar o app apaga tudo. Para guardar fora do app, use <b>Baixar áudio</b> nas batidas e <b>Baixar todos os sons</b> na aba Sons.</p>
         </div></details>
 
         <details><summary>Problemas comuns</summary><div class="man">
@@ -512,7 +514,6 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
         <details><summary>O que o app ainda não faz</summary><div class="man">
           <ul>
             <li>Gravar dentro da própria página. Isso exigiria um app instalado no celular.</li>
-            <li>Sincronizar os dados entre aparelhos.</li>
             <li>Publicar músicas nas plataformas. Isso é feito pela distribuidora que você escolher.</li>
           </ul>
         </div></details>
@@ -955,7 +956,7 @@ function cloudDel(r){
 }
 function cloudGet(m){
   cloud.busy[m.id]=1;
-  return fetch('/_blob/'+m.aid).then(function(x){if(!x.ok)throw new Error('http');return x.text()}).then(function(t){
+  return (window.PRODJ_FETCH||fetch)('/_blob/'+m.aid).then(function(x){if(!x.ok)throw new Error('http');return x.text()}).then(function(t){
     var rec={id:m.id,name:m.name,file:m.file,cat:m.cat,root:m.root,dur:m.dur,size:m.size,ts:m.ts,mt:m.mt,aid:m.aid,
       blob:new Blob([b64dec(t)],{type:m.mime||'audio/wav'})};
     return idbPut(rec).catch(function(){}).then(function(){LIB.push(rec)});

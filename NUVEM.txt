@@ -1,0 +1,44 @@
+ProDj: ligar a conta e a nuvem (Supabase)
+
+Com isso, quem criar uma conta no app sincroniza os dados e os sons entre celular e computador. Os sons ficam guardados como áudio de verdade. O Supabase tem plano gratuito; confira as condições e os limites atuais no site deles.
+
+Passo 1: criar o projeto
+1. Crie uma conta em supabase.com e toque em "New project". Anote a senha do banco (você não vai precisar dela no app).
+2. Quando o projeto abrir, vá em Project Settings > API. Copie duas coisas:
+   - Project URL (algo como https://abcd1234.supabase.co)
+   - a chave "anon public" (a chave pública; NÃO use a service_role)
+
+Passo 2: criar a tabela e a pasta de sons
+No menu SQL Editor, cole tudo abaixo e toque em Run:
+
+create table if not exists public.prodj_docs (
+  uid uuid not null default auth.uid(),
+  path text not null,
+  data jsonb not null,
+  updated_at timestamptz not null default now(),
+  primary key (uid, path)
+);
+alter table public.prodj_docs enable row level security;
+create policy "dono le" on public.prodj_docs for select using (uid = auth.uid());
+create policy "dono grava" on public.prodj_docs for insert with check (uid = auth.uid());
+create policy "dono atualiza" on public.prodj_docs for update using (uid = auth.uid()) with check (uid = auth.uid());
+create policy "dono apaga" on public.prodj_docs for delete using (uid = auth.uid());
+
+insert into storage.buckets (id, name, public) values ('sons', 'sons', false) on conflict (id) do nothing;
+create policy "sons ler" on storage.objects for select using (bucket_id = 'sons' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "sons enviar" on storage.objects for insert with check (bucket_id = 'sons' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "sons trocar" on storage.objects for update using (bucket_id = 'sons' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "sons apagar" on storage.objects for delete using (bucket_id = 'sons' and (storage.foldername(name))[1] = auth.uid()::text);
+
+Esses comandos garantem que cada pessoa só enxerga os próprios dados e sons.
+
+Passo 3: colar as chaves no app
+Abra o arquivo config.js e preencha:
+window.PRODJ_CLOUD = { url: "https://SEU-PROJETO.supabase.co", key: "SUA-CHAVE-ANON" };
+Salve, suba os arquivos de novo na hospedagem e abra o app. Na aba Sons aparece o painel "Conta e nuvem".
+
+Observações
+- A chave anon é pública por desenho. A proteção vem das regras acima. Nunca coloque a service_role no app.
+- Se o Supabase pedir confirmação de e-mail, a pessoa confirma o e-mail antes de entrar. Dá para desligar em Authentication > Providers > Email.
+- A sincronização confere mudanças a cada poucos segundos. Se editar nos dois aparelhos ao mesmo tempo, vale a alteração mais recente.
+- Sem preencher o config.js, o app continua funcionando só no aparelho.
