@@ -1,5 +1,5 @@
-var V = 'prodj-v6';
-var SHELL = ['config.js', 'cloud.js', './', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+var V = 'prodj-v8';
+var SHELL = ['logo.svg', 'config.js', 'cloud.js', './', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
 });

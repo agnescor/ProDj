@@ -5,31 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ProDj</title>
 <meta name="description" content="Kit de ferramentas para músicos independentes: criador de batidas, biblioteca de sons, metrônomo, kit de imprensa, shows, lançamentos, caixa e checklist de distribuição.">
-<meta name="theme-color" content="#0c0c0c">
+<meta name="theme-color" content="#0b1020">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="config.js"></script>
 <script src="cloud.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap">
+<script>try{var __t=localStorage.getItem('prodj-tema');if(__t==='light'||__t==='dark')document.documentElement.setAttribute('data-theme',__t)}catch(e){}</script>
 <style>
-/* Conceito: cartaz colado em muro. Papel claro sobre parede de concreto, tinta preta, sombras duras, rosa fluorescente de serigrafia. Painéis são folhas coladas; títulos são carimbos. */
+/* Conceito: ferramenta séria com alma de cartaz. Folhas brancas com contorno e sombra dura, azul elétrico de serigrafia, tipografia condensada nos títulos. Cada tela abre dizendo o que é e para que serve. */
 :root{
-  --bg:#bdbcb6; --surface:#f6f6f2; --ink:#0c0c0c; --muted:#4a4a46; --line:#cfcfc7; --field:#ffffff;
-  --accent:#ff2e7e; --on-accent:#0c0c0c; --good:#0a7a45; --warn:#d93a00; --soft:#ffe9a3;
-  --shadow:#0c0c0c; --dot:rgba(0,0,0,.10);
+  --bg:#e8ebf1; --surface:#ffffff; --ink:#0b1020; --muted:#46506a; --line:#d3d9e6; --field:#ffffff; --edge:#0b1020;
+  --accent:#1f45ff; --on-accent:#ffffff; --good:#0a7a45; --warn:#d93a00; --soft:#e1e8ff;
+  --shadow:#0b1020;
   --display:'Anton','Impact','Haettenschweiler','Arial Narrow Bold',sans-serif;
   --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   --mono:'Space Mono',ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#121212; --surface:#1c1c1b; --ink:#f4f2ec; --muted:#aaa9a2; --line:#383833; --field:#0d0d0d;
-  --accent:#ff4d90; --on-accent:#0c0c0c; --good:#4fd18b; --warn:#ff7a45; --soft:#3a3214;
-  --shadow:#ff4d90; --dot:rgba(255,255,255,.06); color-scheme:dark}}
+  --bg:#0d1220; --surface:#151b2d; --ink:#eef1f8; --muted:#a3adc6; --line:#2a3350; --field:#0c1120; --edge:#3b4872;
+  --accent:#6f8cff; --on-accent:#0b1020; --good:#4fd18b; --warn:#ff7a45; --soft:#1c2748;
+  --shadow:#000000; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#121212; --surface:#1c1c1b; --ink:#f4f2ec; --muted:#aaa9a2; --line:#383833; --field:#0d0d0d;
-  --accent:#ff4d90; --on-accent:#0c0c0c; --good:#4fd18b; --warn:#ff7a45; --soft:#3a3214;
-  --shadow:#ff4d90; --dot:rgba(255,255,255,.06); color-scheme:dark}
+  --bg:#0d1220; --surface:#151b2d; --ink:#eef1f8; --muted:#a3adc6; --line:#2a3350; --field:#0c1120; --edge:#3b4872;
+  --accent:#6f8cff; --on-accent:#0b1020; --good:#4fd18b; --warn:#ff7a45; --soft:#1c2748;
+  --shadow:#000000; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);
   padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -162,72 +163,87 @@ details[open] summary::after{content:"−"}
 .libacts select{width:auto;min-width:120px;padding:5px 8px;font-size:13px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* ---- estilo cartaz ---- */
-body{background-image:radial-gradient(circle at 1px 1px,var(--dot) 1px,transparent 1.6px);background-size:7px 7px}
-:focus-visible{outline:3px solid var(--ink)!important;outline-offset:3px}
-header{align-items:flex-end;gap:10px 16px;margin-bottom:22px;padding-top:6px}
-h1{font:400 clamp(64px,17vw,120px)/.82 var(--display);text-transform:uppercase;letter-spacing:.005em;transform:rotate(-1.5deg);transform-origin:left bottom;
-  background:linear-gradient(transparent 56%,var(--accent) 56% 90%,transparent 90%);padding:0 10px 0 4px;margin-left:-4px}
-header .tag{background:var(--ink);color:var(--surface);padding:5px 10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;transform:rotate(.8deg);align-self:center}
-.sync{border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:0;box-shadow:3px 3px 0 var(--shadow);padding:5px 10px}
-.sync::before{border-radius:0;border:1.5px solid var(--ink)}
-nav{border-bottom:0;gap:8px;padding:2px 6px 12px 2px;margin-bottom:12px;scrollbar-width:thin}
-nav button{font:400 18px/1 var(--display);letter-spacing:.06em;color:var(--ink);background:var(--surface);border:2px solid var(--ink);border-radius:0;
-  padding:0 16px;min-height:46px;margin:0;box-shadow:3px 3px 0 var(--shadow)}
-nav button[aria-selected="true"]{background:var(--accent);color:var(--on-accent);transform:translate(-1px,-2px);box-shadow:5px 5px 0 var(--shadow)}
-.grid{gap:28px 24px}
-.panel{background:var(--surface);border:2px solid var(--ink);border-radius:0;box-shadow:6px 6px 0 var(--shadow);padding:20px 18px 18px}
-h2{display:inline-block;font:400 19px/1 var(--display);letter-spacing:.07em;background:var(--ink);color:var(--surface);padding:6px 11px 5px;margin:-30px 0 12px -8px;transform:rotate(-1deg);max-width:calc(100% + 8px)}
+/* ---- estilo ---- */
+:focus-visible{outline:3px solid var(--accent)!important;outline-offset:3px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:18px;padding-top:4px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;margin-right:auto;min-width:0}
+.logo{width:54px;height:54px;flex:0 0 auto;display:block}
+.wm{display:block;font:400 40px/1 var(--display);letter-spacing:.01em}
+.sl{display:block;font:12px/1.3 var(--mono);color:var(--muted);margin-top:3px}
+.hctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sync{margin-left:0;border:2px solid var(--edge);background:var(--surface);color:var(--ink);border-radius:0;padding:6px 10px}
+.sync::before{border-radius:0}
+.theme{display:inline-flex;border:2px solid var(--edge);background:var(--surface)}
+.theme button{font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;background:none;color:var(--ink);border:0;min-height:34px;padding:0 11px;cursor:pointer}
+.theme button+button{border-left:2px solid var(--edge)}
+.theme button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+nav{border-bottom:2px solid var(--edge);gap:2px;padding:0;margin-bottom:22px;scrollbar-width:thin}
+nav button{font:700 15px/1 var(--body);letter-spacing:.01em;text-transform:none;color:var(--muted);background:none;border:0;border-bottom:5px solid transparent;border-radius:0;
+  padding:0 16px;min-height:48px;margin:0 0 -2px;box-shadow:none}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);transform:none;background:none}
+.pagehead{margin:0 0 22px}
+.pt{font:400 clamp(30px,6vw,44px)/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em;margin:0 0 6px}
+.pagehead p{margin:0;color:var(--muted);max-width:62ch}
+.grid{gap:26px 24px}
+.panel{background:var(--surface);border:2px solid var(--edge);border-radius:0;box-shadow:4px 4px 0 var(--shadow);padding:20px 18px 18px}
+h2{display:block;font:400 21px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;background:none;color:var(--ink);padding:0;margin:0 0 12px;transform:none;max-width:none}
+h2::after{content:"";display:block;width:34px;height:4px;background:var(--accent);margin-top:7px}
 .panel p.hint{font-size:14px;color:var(--muted)}
-label{color:var(--ink);font-size:11px}
-input,select,textarea{font-size:16px;color:var(--ink);background:var(--field);border:2px solid var(--ink);border-radius:0;padding:9px 11px}
+label{color:var(--muted);font-size:11px}
+input,select,textarea{font-size:16px;color:var(--ink);background:var(--field);border:2px solid var(--edge);border-radius:0;padding:9px 11px}
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select{min-height:44px}
-.btn,.filebtn{font:700 14px/1 var(--body);text-transform:uppercase;letter-spacing:.05em;background:var(--accent);color:var(--on-accent);border:2px solid var(--ink);border-radius:0;
-  box-shadow:3px 3px 0 var(--shadow);min-height:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+input[type=range]{accent-color:var(--accent);height:30px;cursor:pointer;border:0;background:none}
+.btn,.filebtn{font:700 14px/1 var(--body);text-transform:none;letter-spacing:.01em;background:var(--accent);color:var(--on-accent);border:2px solid var(--edge);border-radius:0;
+  box-shadow:3px 3px 0 var(--shadow);min-height:44px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn:active,.filebtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
-.btn.ghost,.filebtn.alt{background:var(--surface);color:var(--ink);border:2px solid var(--ink)}
-.btn.small{min-height:36px;padding:0 11px;font-size:12px}
+.btn.ghost,.filebtn.alt{background:var(--surface);color:var(--ink);border:2px solid var(--edge)}
+.btn.small{min-height:36px;padding:0 12px;font-size:13px}
 .btn:disabled{box-shadow:none}
-.pill{border-radius:0;border:2px solid var(--ink);background:var(--soft);color:var(--ink);padding:3px 8px}
+.pill{border-radius:0;border:2px solid var(--edge);background:var(--soft);color:var(--ink);padding:3px 8px}
 .pill.ex{border:2px dashed var(--muted)}
-.pill.ok{background:var(--good);color:#fff;border-color:var(--ink)}
-.list li{border-top:2px dotted var(--muted)}
-.chk{border-top:2px dotted var(--muted)}
+.pill.ok{background:var(--good);color:#fff}
+.list li{border-top:1px solid var(--line)}
+.chk{border-top:1px solid var(--line)}
 .chk input{width:24px;height:24px}
-.kpis div{border:2px solid var(--ink);border-radius:0;background:var(--field)}
-.bar,.prog{border:2px solid var(--ink);border-radius:0;background:var(--field)}
-.out{border:2px solid var(--ink);border-radius:0;background:var(--field)}
-details{border-top:2px dotted var(--muted)}
-summary::after{color:var(--ink);font-size:20px}
+.kpis div{border:2px solid var(--edge);border-radius:0;background:var(--field)}
+.bar,.prog{border:2px solid var(--edge);border-radius:0;background:var(--field)}
+.out{border:2px solid var(--edge);border-radius:0;background:var(--field)}
+details{border-top:1px solid var(--line)}
+summary::after{color:var(--accent);font-size:20px}
 .man h3{color:var(--ink)}
-.man kbd{border:2px solid var(--ink);border-radius:0;background:var(--field)}
+.man kbd{border:2px solid var(--edge);border-radius:0;background:var(--field)}
 /* batidas */
-input[type=range]{accent-color:var(--accent);height:30px;cursor:pointer}
-.lane{border-radius:0;box-shadow:inset 0 0 0 2px var(--ink)}
-.ev{border:2px solid var(--ink)}
+.lane{border-radius:0;box-shadow:inset 0 0 0 2px var(--edge)}
+.ev{border:2px solid var(--edge)}
 .ev.hitm{width:24px;height:24px;margin:-12px 0 0 -12px}
 .ev.nt{border-radius:0}
-.ev .rs{width:10px;background:var(--ink);opacity:.55}
+.ev .rs{width:10px;background:var(--ink);opacity:.5}
 .ev.sel{outline:3px solid var(--ink);outline-offset:2px}
-.ph{width:3px;margin-left:-1.5px;background:var(--warn);box-shadow:0 0 0 1px var(--ink)}
-.mute{width:28px;height:28px;border:2px solid var(--ink);border-radius:0;background:var(--field);color:var(--ink)}
-.mute.on{background:var(--warn);color:#fff}
+.ph{width:3px;margin-left:-1.5px;background:var(--warn);box-shadow:0 0 0 1px var(--surface)}
+.mute{width:28px;height:28px;border:2px solid var(--edge);border-radius:0;background:var(--field);color:var(--ink)}
+.mute.on{background:var(--warn);color:#fff;border-color:var(--warn)}
 .trh .lbtn{font-size:12px;letter-spacing:.03em}
 .trh .lbtn.cur{color:var(--ink);background:var(--soft);text-decoration:none;box-shadow:inset 0 -3px 0 var(--accent)}
 .pads{gap:10px}
-.pad{min-height:78px;border-radius:0;background:var(--ink);color:var(--surface);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--shadow);font:400 16px/1.1 var(--display);letter-spacing:.06em}
+.pad{min-height:76px;border-radius:0;background:var(--surface);color:var(--ink);border:2px solid var(--edge);box-shadow:3px 3px 0 var(--shadow);font:400 16px/1.1 var(--display);letter-spacing:.06em}
 .pad:active{background:var(--accent);color:var(--on-accent);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
-.dots i{border-radius:0;border:2px solid var(--ink);background:var(--field)}
+.dots i{border-radius:0;border:2px solid var(--edge);background:var(--field)}
 .dots i.on{background:var(--accent)}
 .libacts select{min-height:36px}
-.tab>.grid>.panel:nth-child(even) h2{transform:rotate(.8deg)}
+.foot{margin-top:40px;padding-top:16px;border-top:2px solid var(--edge);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:var(--muted);font-size:13px}
+.foot b{color:var(--ink);font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:.02em}
+.foot a{color:var(--ink);font-weight:600}
 @media (max-width:520px){
+  .list li{flex-wrap:wrap}.list .main{flex:1 1 100%}
+  .kpis{gap:6px}.kpis div{padding:7px 6px}.kpis b{font-size:13px}
   body{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
-  .panel{padding:20px 14px 16px;box-shadow:4px 4px 0 var(--shadow)}
-  .grid{gap:30px 0}
-  h2{font-size:17px}
-  nav button{font-size:17px;padding:0 14px}
+  .panel{padding:18px 14px 16px;box-shadow:3px 3px 0 var(--shadow)}
+  .grid{gap:22px 0}
+  .logo{width:46px;height:46px}.wm{font-size:34px}
+  nav button{padding:0 13px}
   .pad{min-height:70px}
+  .hctl{width:100%}
 }
 </style>
 <style>
@@ -239,14 +255,25 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 
 <div class="wrap">
   <header>
-    <h1>ProDj</h1>
-    <span class="tag">produza, divulgue e lance por conta própria</span>
-    <span class="sync" id="sync" data-st="local" role="status" aria-live="polite">Só neste aparelho</span>
+    <a class="brand" href="#estudio" aria-label="ProDj, ir para o início">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <rect x="2" y="2" width="60" height="60" fill="var(--accent)" stroke="var(--edge)" stroke-width="3"/>
+        <g fill="var(--on-accent)"><circle cx="13" cy="19" r="4.5"/><circle cx="28" cy="19" r="4.5"/><circle cx="43" cy="19" r="4.5"/>
+          <circle cx="20.5" cy="32" r="4.5"/><circle cx="35.5" cy="32" r="4.5"/><rect x="9" y="40.5" width="31" height="8" rx="0"/></g>
+        <rect x="50.5" y="9" width="3.5" height="46" fill="var(--warn)"/>
+      </svg>
+      <span><span class="wm">ProDj</span><span class="sl">produza, divulgue e lance por conta própria</span></span>
+    </a>
+    <div class="hctl">
+      <span class="sync" id="sync" data-st="local" role="status" aria-live="polite">Só neste aparelho</span>
+      <div class="theme" id="tema" role="group" aria-label="Aparência"><button type="button" data-v="light">Claro</button><button type="button" data-v="dark">Escuro</button><button type="button" data-v="auto">Auto</button></div>
+    </div>
   </header>
   <nav role="tablist" id="tabs"></nav>
 
   <!-- ESTÚDIO -->
   <section class="tab" id="estudio" hidden>
+    <div class="pagehead"><h1 class="pt">Estúdio</h1><p>Metrônomo para gravar no tempo, takes para comparar versões e um caderno para não perder a letra.</p></div>
     <div class="grid">
       <div class="panel">
         <h2>Metrônomo</h2>
@@ -283,6 +310,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 
   <!-- BEATS -->
   <section class="tab" id="beats" hidden>
+    <div class="pagehead"><h1 class="pt">Beats</h1><p>Monte batidas autorais na linha do tempo, escolha o som de cada instrumento e baixe o áudio.</p></div>
     <div class="grid">
       <div class="panel wide">
         <h2>Criador de batidas</h2>
@@ -353,6 +381,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 
   <!-- SONS -->
   <section class="tab" id="sons" hidden>
+    <div class="pagehead"><h1 class="pt">Sons</h1><p>Sua biblioteca de sons guardados para usar em qualquer batida.</p></div>
     <div class="grid">
       <div class="panel wide">
         <h2>Biblioteca de sons</h2>
@@ -386,6 +415,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 
   <!-- DIVULGAÇÃO -->
   <section class="tab" id="divulgacao" hidden>
+    <div class="pagehead"><h1 class="pt">Divulgação</h1><p>Perfil de artista, kit de imprensa, agenda de shows e ideias de post.</p></div>
     <div class="grid">
       <div class="panel">
         <h2>Seu perfil de artista</h2>
@@ -428,6 +458,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 
   <!-- CARREIRA -->
   <section class="tab" id="carreira" hidden>
+    <div class="pagehead"><h1 class="pt">Carreira</h1><p>Controle seus lançamentos e o dinheiro que entra e sai.</p></div>
     <div class="grid">
       <div class="panel">
         <h2>Lançamentos</h2>
@@ -455,6 +486,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 
   <!-- DISTRIBUIÇÃO -->
   <section class="tab" id="distribuicao" hidden>
+    <div class="pagehead"><h1 class="pt">Distribuição</h1><p>Checklist para lançar, calculadora de custo e retorno e onde publicar e vender.</p></div>
     <div class="grid">
       <div class="panel">
         <h2>Checklist de lançamento</h2>
@@ -490,6 +522,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 
   <!-- MANUAL -->
   <section class="tab" id="manual" hidden>
+    <div class="pagehead"><h1 class="pt">Manual</h1><p>Como usar cada parte do ProDj.</p></div>
     <div class="grid">
       <div class="panel wide">
         <h2>Manual do usuário</h2>
@@ -594,6 +627,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 
   <!-- FEEDBACK -->
   <section class="tab" id="feedback" hidden>
+    <div class="pagehead"><h1 class="pt">Feedback</h1><p>Diga o que mudar. A mensagem sai pronta para você enviar pelo WhatsApp.</p></div>
     <div class="grid">
       <div class="panel">
         <h2>Sua opinião</h2>
@@ -613,6 +647,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
       </div>
     </div>
   </section>
+  <footer class="foot"><b>ProDj</b><span>Ferramentas para músicos independentes produzirem, divulgarem e lançarem por conta própria.</span><a href="#manual">Manual</a><a href="#feedback">Enviar feedback</a></footer>
 </div>
 
 <script>
@@ -771,6 +806,21 @@ function h(tag,props,kids){
 var brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 function fdate(d){if(!d)return 'sem data';var p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
 function nid(a){return a.reduce(function(m,x){return Math.max(m,x.id)},0)+1}
+
+/* ---------- aparência: claro, escuro ou automático ---------- */
+(function(){
+  var KEY='prodj-tema',box=document.getElementById('tema');if(!box)return;
+  function cur(){try{var v=localStorage.getItem(KEY);return v==='light'||v==='dark'?v:'auto'}catch(e){return 'auto'}}
+  function mark(v){[].forEach.call(box.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-v')===v))})}
+  function apply(v){
+    var r=document.documentElement;
+    if(v==='light'||v==='dark')r.setAttribute('data-theme',v);else r.removeAttribute('data-theme');
+    try{if(v==='auto')localStorage.removeItem(KEY);else localStorage.setItem(KEY,v)}catch(e){}
+    mark(v);
+  }
+  box.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b)apply(b.getAttribute('data-v'))});
+  mark(cur());
+})();
 
 /* ---------- abas ---------- */
 var TABS=[['estudio','Estúdio'],['beats','Beats'],['sons','Sons'],['divulgacao','Divulgação'],['carreira','Carreira'],['distribuicao','Distribuição'],['manual','Manual'],['feedback','Feedback']];
