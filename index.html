@@ -231,6 +231,9 @@ summary::after{color:var(--accent);font-size:20px}
 .dots i{border-radius:0;border:2px solid var(--edge);background:var(--field)}
 .dots i.on{background:var(--accent)}
 .libacts select{min-height:36px}
+.subnav{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 24px}
+.subnav button{font:700 14px/1 var(--body);min-height:40px;padding:0 15px;color:var(--ink);background:var(--surface);border:2px solid var(--edge);border-radius:0;cursor:pointer}
+.subnav button[aria-selected="true"]{background:var(--accent);color:var(--on-accent);box-shadow:3px 3px 0 var(--shadow)}
 .foot{margin-top:40px;padding-top:16px;border-top:2px solid var(--edge);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:var(--muted);font-size:13px}
 .foot b{color:var(--ink);font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:.02em}
 .foot a{color:var(--ink);font-weight:600}
@@ -243,7 +246,10 @@ summary::after{color:var(--accent);font-size:20px}
   .logo{width:46px;height:46px}.wm{font-size:34px}
   nav button{padding:0 13px}
   .pad{min-height:70px}
-  .hctl{width:100%}
+  .hctl{width:100%;justify-content:space-between;flex-wrap:nowrap;gap:8px}
+  .sync{font-size:10px;padding:5px 7px;letter-spacing:.02em;min-width:0}
+  .theme button{padding:0 8px;font-size:11px;min-height:32px}
+  .subnav{gap:6px}.subnav button{padding:0 10px;font-size:13px;flex:1 1 auto}
 }
 </style>
 <style>
@@ -270,6 +276,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
     </div>
   </header>
   <nav role="tablist" id="tabs"></nav>
+  <div class="subnav" id="subnav" role="tablist" aria-label="Partes de Carreira" hidden></div>
 
   <!-- ESTÚDIO -->
   <section class="tab" id="estudio" hidden>
@@ -530,10 +537,10 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 
         <details open><summary>Primeiros passos</summary><div class="man">
           <ol>
-            <li>Abra <b>Divulgação</b> e preencha o perfil: nome artístico, cidade, gênero e bio. O kit de imprensa se monta sozinho.</li>
-            <li>Em <b>Carreira</b>, cadastre o que está planejado (um single, um EP) e o que já entrou e saiu de dinheiro.</li>
+            <li>Em <b>Carreira</b>, abra <b>Divulgação</b> e preencha o perfil: nome artístico, cidade, gênero e bio. O kit de imprensa se monta sozinho.</li>
+            <li>Ainda em <b>Carreira</b>, em <b>Lançamentos e caixa</b>, cadastre o que está planejado (um single, um EP) e o que já entrou e saiu de dinheiro.</li>
             <li>No <b>Estúdio</b>, teste ideias na batida, grave takes e anote letras.</li>
-            <li>Quando uma música estiver pronta, siga o checklist em <b>Distribuição</b>.</li>
+            <li>Quando uma música estiver pronta, siga o checklist em <b>Carreira, Distribuição</b>.</li>
           </ol>
           <p>Os itens marcados como <i>exemplo</i> servem só para mostrar como o app funciona. Remova quando quiser.</p>
         </div></details>
@@ -824,15 +831,25 @@ function nid(a){return a.reduce(function(m,x){return Math.max(m,x.id)},0)+1}
 
 /* ---------- abas ---------- */
 var TABS=[['estudio','Estúdio'],['beats','Beats'],['sons','Sons'],['divulgacao','Divulgação'],['carreira','Carreira'],['distribuicao','Distribuição'],['manual','Manual'],['feedback','Feedback']];
-var nav=$('tabs');
-TABS.forEach(function(t){
-  nav.appendChild(h('button',{role:'tab','data-t':t[0],text:t[1],onclick:function(){location.hash=t[0]}}));
+var MAIN=[['estudio','Estúdio'],['beats','Beats'],['sons','Sons'],['carreira','Carreira'],['manual','Manual'],['feedback','Feedback']];
+var SUB=[['carreira','Lançamentos e caixa'],['divulgacao','Divulgação'],['distribuicao','Distribuição']];
+var nav=$('tabs'),subnav=$('subnav'),lastSub='carreira';
+function inSub(id){return SUB.some(function(t){return t[0]===id})}
+MAIN.forEach(function(t){
+  nav.appendChild(h('button',{role:'tab','data-t':t[0],text:t[1],onclick:function(){location.hash=t[0]==='carreira'?lastSub:t[0]}}));
+});
+SUB.forEach(function(t){
+  subnav.appendChild(h('button',{role:'tab','data-t':t[0],text:t[1],onclick:function(){location.hash=t[0]}}));
 });
 function route(){
   var cur=location.hash.replace('#','');
   if(!TABS.some(function(t){return t[0]===cur}))cur='estudio';
+  if(inSub(cur))lastSub=cur;
+  var grp=inSub(cur)?'carreira':cur;
   TABS.forEach(function(t){$(t[0]).hidden=t[0]!==cur});
-  [].forEach.call(nav.children,function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-t')===cur))});
+  [].forEach.call(nav.children,function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-t')===grp))});
+  subnav.hidden=grp!=='carreira';
+  [].forEach.call(subnav.children,function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-t')===cur))});
 }
 window.addEventListener('hashchange',route);route();
 
@@ -1630,7 +1647,7 @@ var CHECKS=[
   ['Perfil de artista reivindicado','Spotify for Artists e equivalentes nas outras plataformas.'],
   ['Obra registrada para direitos autorais','Associação de gestão coletiva ou registro da obra, conforme o caso.'],
   ['Pré-save ou link de lançamento pronto','Uma página só com todos os links, para colocar na bio.'],
-  ['Posts do lançamento agendados','Veja a aba Divulgação, ideias de post.'],
+  ['Posts do lançamento agendados','Veja em Carreira, Divulgação, ideias de post.'],
   ['Kit de imprensa enviado','Para blogs, rádios universitárias, selos e coletivos da sua cena.']
 ];
 function drawChecks(){
